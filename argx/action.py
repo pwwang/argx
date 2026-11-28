@@ -19,6 +19,12 @@ from .utils import get_ns_dest, copy_items, add_attribute
 if TYPE_CHECKING:
     from .parser import ArgumentParser
 
+    # _SubParsersAction is generic in typeshed but not subscriptable at runtime,
+    # so the parametrised form exists for the type checker only.
+    _SubParsersActionOf = _SubParsersAction[ArgumentParser]
+else:
+    _SubParsersActionOf = _SubParsersAction
+
 
 @add_attribute("show", True)
 class StoreAction(_StoreAction):
@@ -47,14 +53,14 @@ class StoreConstAction(_StoreConstAction):
 
 
 class StoreTrueAction(StoreConstAction):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         kwargs["const"] = True
         kwargs.setdefault("default", False)
         super().__init__(*args, **kwargs)
 
 
 class StoreFalseAction(StoreConstAction):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         kwargs["const"] = False
         kwargs.setdefault("default", True)
         super().__init__(*args, **kwargs)
@@ -126,7 +132,7 @@ class ExtendAction(AppendAction):
 class ClearAppendAction(AppendAction):
     """Append a list of values to the list of values for a given option"""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.received = False
         super().__init__(*args, **kwargs)
 
@@ -207,12 +213,11 @@ class NamespaceAction(_StoreAction):
         _update_ns(ns, {dest: parsed})
 
 
-class SubParserAction(_SubParsersAction):
-
-    def add_parser(self, *args, **kwargs) -> ArgumentParser:
-        parser = super().add_parser(*args, **kwargs)
+class SubParserAction(_SubParsersActionOf):
+    def add_parser(self, *args: Any, **kwargs: Any) -> ArgumentParser:
+        parser: Any = super().add_parser(*args, **kwargs)
         parser.parent = self.parent  # type: ignore[attr-defined]
-        return parser
+        return parser  # type: ignore[no-any-return]
 
 
 @add_attribute("show", True)

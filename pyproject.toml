@@ -48,16 +48,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.mypy]
+# `strict = true` turns on every check, including strict_optional, warn_unused_ignores,
+# warn_redundant_casts, disallow_untyped_defs and disallow_any_generics. The package
+# ships a py.typed marker, so this is the contract downstream users are typed against.
+strict = true
 ignore_missing_imports = true
 allow_redefinition = true
 show_error_codes = true
-# strict_optional is on, so Optional handling is checked. The package ships a
-# py.typed marker, so this is what downstream users are typed against.
-strict_optional = true
-# Tighter than the previous `disable_error_code` list, which silently ignored
-# attr-defined, no-redef and union-attr for the whole package.
-warn_unused_ignores = true
-warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 addopts = "-vv --cov-config=.coveragerc --cov=argx --cov-report xml:.coverage.xml --cov-report term-missing"

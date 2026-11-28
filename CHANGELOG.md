@@ -44,9 +44,13 @@ All notable changes to `argx` are recorded here. The format follows
 - `ArgumentParser(parents=[])` became `parents: Sequence[ArgumentParser] | None = None`. The empty
   list is substituted at the call site because `argparse` itself rejects `None` with
   `TypeError: 'NoneType' object is not iterable`.
-- `mypy` now runs with `strict_optional`, `warn_unused_ignores` and `warn_redundant_casts` on, and
-  the blanket `disable_error_code = ["attr-defined", "no-redef", "union-attr"]` is gone.
-  Attributes created by `add_attribute` are declared on their classes so they stay checked.
+- `mypy` now runs in full `strict` mode. The previous config disabled three error codes for the whole
+  package, turned `strict_optional` off and ignored unused `# type: ignore` comments. Every one of the
+  32 issues strict mode reported was fixed rather than suppressed where a real annotation was possible:
+  generic parameters (`_SubParsersAction`, `dict`, `Type`, `PathLike`), unannotated `__init__` helpers
+  and private methods, and two genuine narrowing gaps in `_add_action`. Attributes created by
+  `add_attribute` are declared on their classes, and the remaining `# type: ignore` comments each name
+  the specific check they silence.
 - Flake8 configuration moved from `tox.ini` to `.flake8`. `tox.ini` held only a `[flake8]` section,
   and flake8 does not read `pyproject.toml`, so deleting it without a replacement would have
   silently dropped the `ignore = E203, W503` and per-file ignore rules.

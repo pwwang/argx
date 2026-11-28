@@ -95,7 +95,7 @@ class ChargedHelpFormatter(HelpFormatter):
         """Format metavar in case there are namespace in it"""
         fmt = super()._metavar_formatter(action, default_metavar)
 
-        def format(tuple_size):
+        def format(tuple_size: int) -> Tuple[str, ...]:
             result = fmt(tuple_size)
             return tuple(
                 r.split(".")[-1] if isinstance(r, str) else r for r in result

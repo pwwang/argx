@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from functools import wraps
 from inspect import signature
-from typing import TYPE_CHECKING, Any, Callable, Type, TypeVar
+from typing import TYPE_CHECKING, Any, Callable, TypeVar, cast
 from argparse import Namespace
 
 if TYPE_CHECKING:
     from os import PathLike
 
-T = TypeVar("T", bound=Type)
+T = TypeVar("T", bound=type)
 
 
-def import_pyfile(pyfile: PathLike | str) -> dict:
+def import_pyfile(pyfile: PathLike[str] | str) -> dict[str, Any]:
     """Import a python file and return the globals dictionary"""
     import importlib.util
 
@@ -21,9 +21,10 @@ def import_pyfile(pyfile: PathLike | str) -> dict:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     try:
-        return module.args
+        args: dict[str, Any] = module.args
     except AttributeError:
         raise AttributeError("No `args` variables found") from None
+    return args
 
 
 def get_ns_dest(namespace: Namespace, dest: str) -> tuple[Namespace, str]:
@@ -77,10 +78,13 @@ def add_attribute(
     """
 
     def deco(cls: T) -> T:
-        old_init = cls.__init__
+        # mypy flags instance access to __init__ as unsound because a subclass
+        # could define an incompatible one. The decorator is applied to a class
+        # it owns, so the cast states that intent.
+        old_init = cast("Callable[..., Any]", cls.__init__)  # type: ignore[misc]
 
         @wraps(old_init)
-        def new_init(self, *args, **kwargs):
+        def new_init(self: Any, *args: Any, **kwargs: Any) -> Any:
             value = kwargs.pop(attr, default)
             setattr(self, attr, value)
             if attr2 is not None:
@@ -97,7 +101,7 @@ def add_attribute(
         except (ValueError, TypeError):  # pragma: no cover - builtins
             pass
 
-        cls.__init__ = new_init
+        cls.__init__ = new_init  # type: ignore[misc]
         return cls
 
     return deco

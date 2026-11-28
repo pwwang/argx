@@ -135,7 +135,7 @@ class ArgumentParser(APArgumentParser):
         # Keep the flag on every Python version: argparse only stores it on 3.14+,
         # and the help formatter needs it to decide on ANSI styling.
         self.color = color
-        self._subparsers_action: _SubParsersAction | None = None
+        self._subparsers_action: _SubParsersAction[ArgumentParser] | None = None
 
         # Register our actions to override argparse's or add new ones
         self.register("action", None, StoreAction)
@@ -201,7 +201,9 @@ class ArgumentParser(APArgumentParser):
             order=-1,
         )
 
-    def add_subparsers(self, order: int = 99, **kwargs) -> _SubParsersAction:
+    def add_subparsers(  # type: ignore[override]
+        self, order: int = 99, **kwargs: Any
+    ) -> _SubParsersAction[ArgumentParser]:
         """Add subparsers to the parser.
 
         Args:
@@ -221,7 +223,7 @@ class ArgumentParser(APArgumentParser):
         action.parent = self  # type: ignore[attr-defined]
         return action
 
-    def add_subparser(self, name: str, **kwargs) -> ArgumentParser | Any:
+    def add_subparser(self, name: str, **kwargs: Any) -> ArgumentParser:
         """Add a subparser directly, a shortcut to add sub-commands by `argx`.
 
         Instead of
@@ -339,7 +341,7 @@ class ArgumentParser(APArgumentParser):
 
                 if fromfile_parse:
                     # parse @file to set the default values
-                    conf: dict | str = arg[1:]
+                    conf: dict[str, Any] | str = arg[1:]
                     if isinstance(conf, str) and conf.endswith(".py"):
                         try:
                             conf = import_pyfile(conf)
@@ -376,7 +378,7 @@ class ArgumentParser(APArgumentParser):
 
     def set_defaults_from_configs(
         self,
-        *configs: dict | str,
+        *configs: dict[str, Any] | str,
         optionalize: bool = True,
     ) -> None:
         """Set default values from configs.
@@ -413,7 +415,9 @@ class ArgumentParser(APArgumentParser):
                             optionalize=optionalize,
                         )
 
-    def _add_action(self, action):
+    def _add_action(  # type: ignore[override]
+        self, action: Action
+    ) -> Action | None:
         """Add an action to the parser.
 
         Modify to handle namespace actions, like "--group.abc"
@@ -422,9 +426,7 @@ class ArgumentParser(APArgumentParser):
             not isinstance(action, NamespaceAction) and "." not in action.dest
         ):
             if action.required:
-                return self._required_actions._add_action(
-                    action
-                )
+                return self._required_actions._add_action(action)
             return super()._add_action(action)
 
         # A dotted dest is re-derived from the option string, because
@@ -443,10 +445,10 @@ class ArgumentParser(APArgumentParser):
         action.dest = action.option_strings[0].lstrip(self.prefix_chars)
         # Split the destination into a list of keys
         keys = action.dest.split(".")
-        seq = range(len(keys) - 1, 0, -1)
+        seq: list[int | None] = list(range(len(keys) - 1, 0, -1))
         # Add --ns, --ns.subns also to their now group
         if isinstance(action, NamespaceAction):
-            seq = [None] + list(seq)
+            seq = [None, *seq]
 
         group = None
         for i in seq:
@@ -499,7 +501,7 @@ class ArgumentParser(APArgumentParser):
         self,
         name: str,
         title: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> _NamespaceArgumentGroup:
         """Add a namespace to the parser, which is actually an argument group
 
@@ -528,7 +530,7 @@ class ArgumentParser(APArgumentParser):
         self._action_groups.append(group)
         return group
 
-    def add_argument_group(self, *args, **kwargs) -> _ArgumentGroup:
+    def add_argument_group(self, *args: Any, **kwargs: Any) -> _ArgumentGroup:
         """Add an argument group to the parser.
 
         Modify to handle show.
@@ -617,11 +619,11 @@ class ArgumentParser(APArgumentParser):
 
     def _add_decedents(
         self,
-        mutually_exclusive_groups: list[dict],
-        groups: list[dict],
-        namespaces: list[dict],
-        arguments: list[dict],
-        commands: list[dict],
+        mutually_exclusive_groups: list[dict[str, Any]],
+        groups: list[dict[str, Any]],
+        namespaces: list[dict[str, Any]],
+        arguments: list[dict[str, Any]],
+        commands: list[dict[str, Any]],
     ) -> None:
         """Add the decedents of the parser"""
         # Add the mutually exclusive groups
@@ -699,7 +701,9 @@ class ArgumentParser(APArgumentParser):
         )
 
     @classmethod
-    def from_configs(cls, *configs: dict | str, **kwargs) -> ArgumentParser:
+    def from_configs(
+        cls, *configs: dict[str, Any] | str, **kwargs: Any
+    ) -> ArgumentParser:
         """Create an ArgumentParser from a configuration file.
 
         Added by `argx`.
