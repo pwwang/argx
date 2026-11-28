@@ -96,6 +96,14 @@ Namespace <foo>:
   --foo.qux QUX
 ```
 
+Namespace dests are derived from the option string, so they only work for optional arguments. A positional whose name contains a dot is rejected with a `ValueError` rather than silently producing an attribute that cannot be reached as `args.foo.bar`.
+
+```python
+parser.add_argument('a.b')
+# ValueError: Argument 'a.b' cannot contain '.' unless it is an optional
+#             (e.g. '--group.name').
+```
+
 You can modify the namespace by adding the namespace manually before adding the arguments.
 
 ```python

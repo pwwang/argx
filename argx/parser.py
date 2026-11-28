@@ -54,7 +54,7 @@ class ArgumentParser(APArgumentParser):
         usage: str | None = None,
         description: str | None = None,
         epilog: str | None = None,
-        parents: Sequence[ArgumentParser] = [],
+        parents: Sequence[ArgumentParser] | None = None,
         formatter_class: _FormatterClass = ChargedHelpFormatter,
         prefix_chars: str = "-",
         fromfile_prefix_chars: str | None = None,
@@ -76,7 +76,8 @@ class ArgumentParser(APArgumentParser):
             usage (str, optional): The usage message
             description (str, optional): The description message
             epilog (str, optional): The epilog message
-            parents (Sequence[ArgumentParser], optional): The parent parsers
+            parents (Sequence[ArgumentParser], optional): The parent parsers.
+                Defaults to no parents.
             formatter_class (type, optional): The formatter class
             prefix_chars (str, optional): The prefix characters
             fromfile_prefix_chars (str, optional): The prefix characters for
@@ -107,7 +108,9 @@ class ArgumentParser(APArgumentParser):
             "usage": usage,
             "description": description,
             "epilog": epilog,
-            "parents": parents,
+            # argparse iterates parents and rejects None, so substitute here
+            # rather than sharing one mutable list as the default argument.
+            "parents": parents if parents is not None else [],
             "formatter_class": formatter_class,
             "prefix_chars": prefix_chars,
             "fromfile_prefix_chars": fromfile_prefix_chars,
@@ -419,6 +422,18 @@ class ArgumentParser(APArgumentParser):
                     action  # type: ignore[return-value]
                 )
             return super()._add_action(action)  # type: ignore[return-value]
+
+        # A dotted dest is re-derived from the option string, because
+        # "--group.abc" arrives as dest="group.abc" only after prefix_chars is
+        # stripped. Positionals have no option strings, so a dotted positional
+        # name cannot be namespaced: say so instead of raising IndexError from
+        # an empty list.
+        if not action.option_strings:
+            raise ValueError(
+                f"Argument {action.dest!r} cannot contain '.' unless it is an "
+                "optional (e.g. '--group.name'). Namespace dests are derived "
+                "from the option string, and a positional has none."
+            )
 
         # Do not transform the keys for namespace action
         action.dest = action.option_strings[0].lstrip(self.prefix_chars)

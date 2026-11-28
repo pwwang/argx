@@ -319,3 +319,95 @@ def test_dependency_free_formats(tmp_path):
         parser = ArgumentParser(fromfile_prefix_chars="@")
         parser.add_argument("--foo")
         assert str(parser.parse_args([f"@{path}"]).foo) == "1", ext
+
+
+def test_dotted_positional_rejected_clearly():
+    """A dotted positional name raises a clear ValueError, not IndexError.
+
+    Namespace dests are derived from the option string, so a positional has
+    nothing to derive from. argparse accepts "a.b" and stores a literal
+    attribute, which is not reachable as ns.a.b, so rejecting it is clearer.
+    """
+    import pytest
+
+    parser = ArgumentParser(prog="t")
+    with pytest.raises(ValueError) as exc:
+        parser.add_argument("a.b")
+
+    message = str(exc.value)
+    assert "a.b" in message
+    assert "optional" in message
+    # Not an IndexError leaking out of an empty option_strings list.
+    assert not isinstance(exc.value, IndexError)
+
+    # A plain positional is still fine.
+    parser = ArgumentParser(prog="t")
+    parser.add_argument("plain")
+    assert parser.parse_args(["x"]).plain == "x"
+
+    # A dotted optional is still the documented namespace feature.
+    parser = ArgumentParser(prog="t")
+    parser.add_argument("--group.name")
+    assert parser.parse_args(["--group.name", "v"]).group.name == "v"
+
+
+def test_parents_default_is_not_shared():
+    """parents defaults to None, so no module-level list is shared.
+
+    A shared mutable default is harmless only while nothing mutates it. Building
+    two parsers must not have them see each other's parents.
+    """
+    import inspect
+
+    sig = inspect.signature(ArgumentParser.__init__)
+    assert sig.parameters["parents"].default is None, sig
+
+    parent = ArgumentParser(add_help=False)
+    parent.add_argument("--shared", help="from the parent")
+
+    # No parents: independent, and neither inherits --shared.
+    a = ArgumentParser(prog="a", add_help=False)
+    b = ArgumentParser(prog="b", add_help=False)
+    assert a.get_action("shared") is None
+    assert b.get_action("shared") is None
+
+    # Passing a parent still works.
+    child = ArgumentParser(prog="c", add_help=False, parents=[parent])
+    assert child.get_action("shared") is not None
+
+    # The parent list passed in is not retained or mutated by construction.
+    given = [parent]
+    ArgumentParser(prog="d", add_help=False, parents=given)
+    assert given == [parent], given
+
+
+def test_init_signature_is_introspectable():
+    """add_attribute must not erase the decorated __init__ signature.
+
+    The decorator wraps __init__ to pop extra keyword arguments. Without
+    functools.wraps and __signature__, every parameter disappears and the class
+    reports (self, *args, **kwargs), which hides the documented arguments from
+    IDEs, sphinx and help().
+    """
+    import inspect
+
+    sig = inspect.signature(ArgumentParser.__init__)
+    names = list(sig.parameters)
+
+    # The parameters documented in the docstring must all be visible.
+    for expected in (
+        "prog", "usage", "description", "epilog", "parents",
+        "formatter_class", "prefix_chars", "fromfile_prefix_chars",
+        "argument_default", "conflict_handler", "add_help",
+        "allow_abbrev", "exit_on_error", "exit_on_void", "pre_parse",
+        "color",
+    ):
+        assert expected in names, f"{expected} missing from {names}"
+
+    # No varargs swallow the signature.
+    assert "args" not in names, names
+    assert "kwargs" not in names, names
+
+    # __doc__ and __name__ survive too.
+    assert ArgumentParser.__init__.__name__ == "__init__"
+    assert "Create an ArgumentParser" in (ArgumentParser.__init__.__doc__ or "")
