@@ -149,3 +149,6 @@ docs/api/
 
 /test.py
 /test.ipynb
+
+# fast-anything working directory
+.fast/
