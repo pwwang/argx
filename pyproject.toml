@@ -13,6 +13,15 @@ dependencies = [
 [project.optional-dependencies]
 anypath = ["panpath>=0.4,<0.5"]
 panpath = ["panpath>=0.4,<0.5"]
+# README documents @file defaults for .json, .yaml, .ini, .env and .toml.
+# simpleconf loads yaml and env through optional dependencies; forward them so
+# `pip install argx[all]` can actually read every documented format.
+yaml = ["python-simpleconf[yaml]>=0.9,<1.0"]
+env = ["python-simpleconf[env]>=0.9,<1.0"]
+all = [
+    "panpath>=0.4,<0.5",
+    "python-simpleconf[yaml,env]>=0.9,<1.0",
+]
 
 [tool.hatch.version]
 path = "argx/__init__.py"

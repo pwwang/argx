@@ -225,3 +225,32 @@ def test_color_false_disables_ansi():
     sub = parser.add_subparser("run")
     sub.add_argument("--n")
     assert "\033" not in parser.format_help()
+
+
+def test_namespace_options_have_no_flat_dotted_keys():
+    """Dotted dests live in the nested Namespace, not as flat vars(args) keys.
+
+    argparse's own default pass sets every action.dest as a flat attribute, so
+    vars(args)['foo.bar'] = None sat beside args.foo.bar. README documents the
+    nested shape only.
+    """
+    parser = ArgumentParser()
+    parser.add_argument("--foo.bar", type=int)
+    parser.add_argument("--foo.baz", type=int)
+    ns = parser.parse_args(["--foo.bar", "1"])
+
+    assert ns.foo.bar == 1
+    assert ns.foo.baz is None
+    assert not [k for k in vars(ns) if "." in k], vars(ns)
+
+    # The documented namespace-action example keeps nested values too.
+    parser = ArgumentParser()
+    parser.add_argument("--foo", action="namespace")
+    parser.add_argument("--foo.bar", type=int)
+    parser.add_argument("--foo.baz", type=int)
+    parser.add_argument("--foo.qux", type=int)
+    ns = parser.parse_args(
+        ["--foo", '{"bar": 1, "baz": 2, "qux": 3}', "--foo.qux", "4"]
+    )
+    assert vars(ns.foo) == {"bar": 1, "baz": 2, "qux": 4}, vars(ns.foo)
+    assert not [k for k in vars(ns) if "." in k], vars(ns)

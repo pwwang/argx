@@ -424,7 +424,7 @@ This is especially useful when you have a lot of subcommands and each has a lot 
 
 All features are optional. You can use `argx` as a drop-in replacement for `argparse`.
 
-`argx` supports python `3.7+`. Some of the later-introduced features are also supported in python 3.7. For example, `extend` action is added in python 3.8, `argx` supports in python 3.7.
+`argx` supports python `3.9+`. Some of the later-introduced features are also supported on older interpreters. For example, the `extend` action is added in python 3.8, and `argx` supports it on 3.7. The package metadata (`requires-python`) and the CI matrix both cover 3.9 through 3.14.
 
 [1]: https://img.shields.io/pypi/v/argx.svg?style=flat-square
 [2]: https://pypi.org/project/argx/

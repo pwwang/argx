@@ -352,6 +352,15 @@ class ArgumentParser(APArgumentParser):
                 setattr(ns, last_key, action.default)
 
         parsed_args, argv = super().parse_known_args(new_args, namespace)
+
+        # argparse's own default pass sets every action dest as a flat attribute,
+        # so a dotted dest like "foo.bar" leaves vars(args)['foo.bar'] = None
+        # beside the nested Namespace it belongs in. README documents the
+        # nested shape (args.foo.bar), so drop the flat leftover.
+        for action in self._actions:
+            if "." in action.dest and action.dest in vars(parsed_args):
+                delattr(parsed_args, action.dest)
+
         argv = files + argv
         if not argv and not args and self.exit_on_void:
             self.error("No arguments provided")
