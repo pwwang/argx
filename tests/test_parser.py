@@ -254,3 +254,68 @@ def test_namespace_options_have_no_flat_dotted_keys():
     )
     assert vars(ns.foo) == {"bar": 1, "baz": 2, "qux": 4}, vars(ns.foo)
     assert not [k for k in vars(ns) if "." in k], vars(ns)
+
+
+# Every extension the loaders resolve, with a body valid for each format.
+# .json and .toml need no extra; .yaml/.ini/.env need argx[yaml|ini|env];
+# .j2 and .liq need argx[jinja2] and argx[liquid].
+CONFIG_CASES = {
+    "json": '{"foo": 1, "bar": 2}',
+    "toml": "foo = 1\nbar = 2\n",
+    "yaml": "foo: 1\nbar: 2\n",
+    "yml": "foo: 1\nbar: 2\n",
+    "ini": "[DEFAULT]\nfoo = 1\nbar = 2\n",
+    "conf": "[DEFAULT]\nfoo = 1\nbar = 2\n",
+    "cfg": "[DEFAULT]\nfoo = 1\nbar = 2\n",
+    "env": "foo=1\nbar=2\n",
+    "json.j2": '{"foo": {{ 1 }}, "bar": 2}',
+    "yaml.j2": "foo: {{ 1 }}\nbar: 2\n",
+    "toml.j2": "foo = {{ 1 }}\nbar = 2\n",
+    "ini.j2": "[DEFAULT]\nfoo = 1\nbar = 2\n",
+    "env.j2": "foo=1\nbar=2\n",
+    "json.liq": '{"foo": {{ 1 }}, "bar": 2}',
+    "yaml.liq": "foo: {{ 1 }}\nbar: 2\n",
+    "toml.liq": "foo = {{ 1 }}\nbar = 2\n",
+    "ini.liq": "[DEFAULT]\nfoo = 1\nbar = 2\n",
+    "env.liq": "foo=1\nbar=2\n",
+}
+
+
+def test_config_file_formats(tmp_path):
+    """Every documented config extension loads, and the templated ones too.
+
+    A missing optional dependency skips only that case, so a bare install still
+    exercises .json and .toml and an install with the extras covers the full
+    matrix.
+    """
+    missing = []
+    for ext, body in CONFIG_CASES.items():
+        path = tmp_path / f"config.{ext}"
+        path.write_text(body)
+        parser = ArgumentParser(fromfile_prefix_chars="@")
+        parser.add_argument("--foo")
+        parser.add_argument("--bar")
+        try:
+            ns = parser.parse_args([f"@{path}"])
+        except (ImportError, ModuleNotFoundError):
+            missing.append(ext)
+            continue
+        assert str(ns.foo) == "1", (ext, ns)
+        assert str(ns.bar) == "2", (ext, ns)
+
+    # These two must never depend on an optional package.
+    assert "json" not in missing, missing
+    assert "toml" not in missing, missing
+
+
+def test_dependency_free_formats(tmp_path):
+    """json and toml work with no optional dependency at all."""
+    for ext, body in (
+        ("json", '{"foo": 1}'),
+        ("toml", "foo = 1\n"),
+    ):
+        path = tmp_path / f"c.{ext}"
+        path.write_text(body)
+        parser = ArgumentParser(fromfile_prefix_chars="@")
+        parser.add_argument("--foo")
+        assert str(parser.parse_args([f"@{path}"]).foo) == "1", ext

@@ -224,7 +224,24 @@ Optional Arguments:
 
 With standard `argparse`, when `fromfile_prefix_chars` is set, the arguments can be read from a file. The file can be specified with `@filename`. The arguments in the file are separated by newlines by default.
 
-With `argx`, Other than a text file to provide command line arguments, you can also provide other types of configuration files. The extension of the file can be `.json`, `.yaml`, `.ini`, `.env` or `.toml`.
+With `argx`, Other than a text file to provide command line arguments, you can also provide other types of configuration files. The extension of the file can be `.json`, `.yaml` (or `.yml`), `.ini`, `.env` or `.toml`.
+
+The loaders come from [`python-simpleconf`](https://github.com/pwwang/python-simpleconf), which also supports templated variants. Append `.j2` (Jinja2) or `.liq` (liquidpy) to a config name and the file is rendered before it is parsed, for example `config.toml.j2` or `config.yaml.liq`.
+
+```shell
+pip install -U argx[all]   # every config format and the templated loaders
+```
+
+`argx` reads `.json` and `.toml` with no extra dependency. The others need one:
+
+| Format | Install |
+|---|---|
+| `.json`, `.toml` | nothing extra |
+| `.yaml`, `.yml` | `argx[yaml]` |
+| `.ini` | `argx[ini]` |
+| `.env` | `argx[env]` |
+| `.toml.j2`, `.yaml.j2`, `.ini.j2`, `.env.j2`, `.json.j2` | `argx[jinja2]` |
+| `.toml.liq`, `.yaml.liq`, `.ini.liq`, `.env.liq`, `.json.liq` | `argx[liquid]` |
 
 ```python
 import argx as argparse
