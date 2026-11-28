@@ -12,7 +12,7 @@ from argparse import (
     Namespace,
 )
 
-from simpleconf import Config  # type: ignore[import-untyped]
+from simpleconf import Config
 
 from . import type_
 from .utils import (
@@ -47,6 +47,10 @@ if TYPE_CHECKING:
 class ArgumentParser(APArgumentParser):
     """Supercharged ArgumentParser for parsing command line strings into
     Python objects."""
+
+    # Provided by the add_attribute decorator; declared here so the type
+    # checker sees it.
+    level: int
 
     def __init__(
         self,
@@ -210,11 +214,11 @@ class ArgumentParser(APArgumentParser):
         """
         action = super().add_subparsers(**kwargs)
         if self._subparsers is not self._positionals:
-            self._subparsers.order = order  # type: ignore[assignment]
+            self._subparsers.order = order  # type: ignore[union-attr]
 
         # Add parent to subparsers action
         # So that subparsers.add_parser add parent to the sub-parser
-        action.parent = self  # type: ignore[assignment]
+        action.parent = self  # type: ignore[attr-defined]
         return action
 
     def add_subparser(self, name: str, **kwargs) -> ArgumentParser | Any:
@@ -249,13 +253,13 @@ class ArgumentParser(APArgumentParser):
                 required=True,
                 dest=(
                     "COMMAND"
-                    if self.level == 0  # type: ignore[assignment]
-                    else f"COMMAND{self.level + 1}"  # type: ignore[assignment]
+                    if self.level == 0
+                    else f"COMMAND{self.level + 1}"
                 ),
             )
         kwargs.setdefault("help", f"The {name} command")
         out = self._subparsers_action.add_parser(name, **kwargs)
-        out.level = self.level + 1  # type: ignore[assignment]
+        out.level = self.level + 1
         return out
 
     add_command = add_subparser
@@ -335,10 +339,10 @@ class ArgumentParser(APArgumentParser):
 
                 if fromfile_parse:
                     # parse @file to set the default values
-                    conf = arg[1:]
-                    if conf.endswith(".py"):
+                    conf: dict | str = arg[1:]
+                    if isinstance(conf, str) and conf.endswith(".py"):
                         try:
-                            conf: dict | str = import_pyfile(conf)
+                            conf = import_pyfile(conf)
                         except Exception as e:
                             self.error(f"Cannot import [{conf}]: {e}")
                     self.set_defaults_from_configs(conf)
@@ -417,11 +421,11 @@ class ArgumentParser(APArgumentParser):
         if isinstance(action, APArgumentGroup) or (
             not isinstance(action, NamespaceAction) and "." not in action.dest
         ):
-            if action.required:  # type: ignore[union-attr]
+            if action.required:
                 return self._required_actions._add_action(
-                    action  # type: ignore[return-value]
+                    action
                 )
-            return super()._add_action(action)  # type: ignore[return-value]
+            return super()._add_action(action)
 
         # A dotted dest is re-derived from the option string, because
         # "--group.abc" arrives as dest="group.abc" only after prefix_chars is
@@ -451,7 +455,7 @@ class ArgumentParser(APArgumentParser):
             for action_group in self._action_groups:
                 if (
                     isinstance(action_group, _NamespaceArgumentGroup)
-                    and action_group.name == ns_key  # type: ignore[union-attr]
+                    and action_group.name == ns_key
                 ):
                     group = action_group
                     break
@@ -482,7 +486,7 @@ class ArgumentParser(APArgumentParser):
         if include_ns_group:
             for action_group in self._action_groups:
                 if isinstance(action_group, _NamespaceArgumentGroup):
-                    if action_group.name == dest:  # type: ignore[union-attr]
+                    if action_group.name == dest:
                         return action_group
 
         for action in self._actions:
@@ -512,7 +516,7 @@ class ArgumentParser(APArgumentParser):
         for action_group in self._action_groups:
             if (
                 isinstance(action_group, _NamespaceArgumentGroup)
-                and action_group.name == name  # type: ignore[union-attr]
+                and action_group.name == name
             ):
                 raise ValueError(f"Namespace '{name}' already exists")
 
@@ -520,7 +524,7 @@ class ArgumentParser(APArgumentParser):
             title = f"{_('namespace')} <{name}>"
 
         group = _NamespaceArgumentGroup(self, title, **kwargs)
-        group.name = name  # type: ignore[assignment]
+        group.name = name
         self._action_groups.append(group)
         return group
 
@@ -563,7 +567,10 @@ class ArgumentParser(APArgumentParser):
         # render leaves `--help+` unable to show the options it just hid.
         saved_help = [(action, action.help) for action in self._actions]
         # Same for the usage line and group headers, which carry ANSI styling.
-        formatter.color = self.color if hasattr(self, "color") else True
+        # `color` lives on our formatter, not on argparse's HelpFormatter.
+        color = getattr(self, "color", True)
+        if hasattr(formatter, "color"):
+            formatter.color = color
         try:
             # usage
             formatter.add_usage(
@@ -588,14 +595,14 @@ class ArgumentParser(APArgumentParser):
 
                 formatter.start_section(
                     style(
-                        format_title(action_group.title),  # type: ignore[arg-type]
-                        formatter.color,
+                        format_title(action_group.title),
+                        color,
                     )
                 )
                 formatter.add_text(action_group.description)
                 formatter.add_arguments(  # type: ignore[call-arg]
                     action_group._group_actions,
-                    plus,  # type: ignore[arg-type]
+                    plus,
                 )
                 formatter.end_section()
 
@@ -685,7 +692,7 @@ class ArgumentParser(APArgumentParser):
 
         # Not using super() because _ArgumentGroup can also use it
         return APArgumentGroup._registry_get(
-            self,  # type: ignore[return-value]
+            self,
             registry_name,
             value,
             default,
@@ -731,7 +738,13 @@ class ArgumentParser(APArgumentParser):
 class _ArgumentGroup(APArgumentGroup):
     _registry_get = ArgumentParser._registry_get
 
+    # Provided by the add_attribute decorator; declared here so the type
+    # checker sees them.
+    show: bool
+    order: int
+
 
 @add_attribute("name")
 class _NamespaceArgumentGroup(_ArgumentGroup):
-    pass
+    # Provided by the add_attribute decorator.
+    name: str
