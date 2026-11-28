@@ -13,6 +13,23 @@ dependencies = [
 [project.optional-dependencies]
 anypath = ["panpath>=0.4,<0.5"]
 panpath = ["panpath>=0.4,<0.5"]
+# README documents @file defaults for .json, .yaml, .ini, .env and .toml.
+# simpleconf loads yaml, ini and env through optional dependencies, so forward
+# each one; without these, three of the five documented formats raise
+# ImportError on a plain install. `jinja2` and `liquid` cover the templated
+# loaders (.j2 / .liq), which simpleconf's own `[all]` does not include.
+yaml = ["python-simpleconf[yaml]>=0.9,<1.0"]
+ini = ["python-simpleconf[ini]>=0.9,<1.0"]
+env = ["python-simpleconf[env]>=0.9,<1.0"]
+jinja2 = ["python-simpleconf[jinja2]>=0.9,<1.0"]
+liquid = ["python-simpleconf[liquid]>=0.9,<1.0"]
+all = [
+    "panpath>=0.4,<0.5",
+    # simpleconf's [all] covers yaml, ini and env but not the templated
+    # loaders, so both are listed explicitly here.
+    "python-simpleconf[yaml,ini,env]>=0.9,<1.0",
+    "python-simpleconf[jinja2,liquid]>=0.9,<1.0",
+]
 
 [tool.hatch.version]
 path = "argx/__init__.py"
@@ -29,9 +46,6 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.setuptools.package-data]
-argx = ["py.typed"]
 
 [tool.mypy]
 ignore_missing_imports = true

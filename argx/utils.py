@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from functools import wraps
+from inspect import signature
 from typing import TYPE_CHECKING, Any, Callable, Type, TypeVar
 from argparse import Namespace
 
@@ -42,7 +44,7 @@ def get_ns_dest(namespace: Namespace, dest: str) -> tuple[Namespace, str]:
     return ns, keys[-1]
 
 
-def copy_items(items: Any) -> Any:  # pragma: no cover
+def copy_items(items: Any) -> Any:
     """Copy items if needed, copied from argparse"""
     if items is None:
         return []
@@ -77,6 +79,7 @@ def add_attribute(
     def deco(cls: T) -> T:
         old_init = cls.__init__
 
+        @wraps(old_init)
         def new_init(self, *args, **kwargs):
             value = kwargs.pop(attr, default)
             setattr(self, attr, value)
@@ -84,6 +87,15 @@ def add_attribute(
                 value2 = kwargs.pop(attr2, default2)
                 setattr(self, attr2, value2)
             return old_init(self, *args, **kwargs)
+
+        # wraps() copies __doc__ and __name__ but keeps new_init's *args
+        # signature, so carry the real one over: without it the decorated
+        # class reports (self, *args, **kwargs) through inspect, which hides
+        # every documented parameter from IDEs, sphinx and help().
+        try:
+            new_init.__signature__ = signature(old_init)
+        except (ValueError, TypeError):  # pragma: no cover - builtins
+            pass
 
         cls.__init__ = new_init
         return cls
@@ -96,6 +108,8 @@ def showable(obj: Any) -> bool:
     return getattr(obj, "show", True)
 
 
-def format_title(title: str) -> str:
+def format_title(title: str | None) -> str:
     """Format a group title"""
+    if not title:  # argparse allows a group with no title
+        return ""
     return ' '.join(map(lambda s: s[0].upper() + s[1:], title.split()))

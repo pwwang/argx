@@ -49,12 +49,14 @@ class StoreConstAction(_StoreConstAction):
 class StoreTrueAction(StoreConstAction):
     def __init__(self, *args, **kwargs):
         kwargs["const"] = True
+        kwargs.setdefault("default", False)
         super().__init__(*args, **kwargs)
 
 
 class StoreFalseAction(StoreConstAction):
     def __init__(self, *args, **kwargs):
         kwargs["const"] = False
+        kwargs.setdefault("default", True)
         super().__init__(*args, **kwargs)
 
 

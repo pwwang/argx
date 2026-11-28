@@ -14,13 +14,23 @@ repos:
     hooks:
     -   id: versionchecker
         name: Check version agreement in pyproject and __version__
-        entry: bash -c
+        entry: bash
         language: system
+        # dynamic = ["version"] means pyproject has no version line, so the
+        # source of truth is argx/__init__.py:__version__. This hook used to
+        # grep pyproject for a "version =" line that does not exist, so it
+        # always failed on an empty string.
         args:
-            - get_ver() { echo $(egrep "^__version|^version" $1 | cut -d= -f2 | sed 's/\"\| //g'); };
-              v1=`get_ver pyproject.toml`;
-              v2=`get_ver argx/__init__.py`;
-              if [[ $v1 == $v2 ]]; then exit 0; else exit 1; fi
+            - -c
+            - |
+              v1=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' argx/__init__.py);
+              v2=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml);
+              if [[ -z "$v2" ]]; then
+                  echo "pyproject.toml has no static version (dynamic = [\"version\"]); using argx/__init__.py: $v1"; exit 0;
+              fi;
+              if [[ "$v1" == "$v2" ]]; then exit 0; else
+                  echo "Version mismatch: argx/__init__.py=$v1 pyproject.toml=$v2"; exit 1;
+              fi
         pass_filenames: false
         files: ^pyproject\.toml|argx/__init__\.py$
     -   id: pytest

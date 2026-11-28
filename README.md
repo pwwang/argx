@@ -96,6 +96,14 @@ Namespace <foo>:
   --foo.qux QUX
 ```
 
+Namespace dests are derived from the option string, so they only work for optional arguments. A positional whose name contains a dot is rejected with a `ValueError` rather than silently producing an attribute that cannot be reached as `args.foo.bar`.
+
+```python
+parser.add_argument('a.b')
+# ValueError: Argument 'a.b' cannot contain '.' unless it is an optional
+#             (e.g. '--group.name').
+```
+
 You can modify the namespace by adding the namespace manually before adding the arguments.
 
 ```python
@@ -224,7 +232,24 @@ Optional Arguments:
 
 With standard `argparse`, when `fromfile_prefix_chars` is set, the arguments can be read from a file. The file can be specified with `@filename`. The arguments in the file are separated by newlines by default.
 
-With `argx`, Other than a text file to provide command line arguments, you can also provide other types of configuration files. The extension of the file can be `.json`, `.yaml`, `.ini`, `.env` or `.toml`.
+With `argx`, Other than a text file to provide command line arguments, you can also provide other types of configuration files. The extension of the file can be `.json`, `.yaml` (or `.yml`), `.ini`, `.env` or `.toml`.
+
+The loaders come from [`python-simpleconf`](https://github.com/pwwang/python-simpleconf), which also supports templated variants. Append `.j2` (Jinja2) or `.liq` (liquidpy) to a config name and the file is rendered before it is parsed, for example `config.toml.j2` or `config.yaml.liq`.
+
+```shell
+pip install -U argx[all]   # every config format and the templated loaders
+```
+
+`argx` reads `.json` and `.toml` with no extra dependency. The others need one:
+
+| Format | Install |
+|---|---|
+| `.json`, `.toml` | nothing extra |
+| `.yaml`, `.yml` | `argx[yaml]` |
+| `.ini` | `argx[ini]` |
+| `.env` | `argx[env]` |
+| `.toml.j2`, `.yaml.j2`, `.ini.j2`, `.env.j2`, `.json.j2` | `argx[jinja2]` |
+| `.toml.liq`, `.yaml.liq`, `.ini.liq`, `.env.liq`, `.json.liq` | `argx[liquid]` |
 
 ```python
 import argx as argparse
@@ -424,7 +449,7 @@ This is especially useful when you have a lot of subcommands and each has a lot 
 
 All features are optional. You can use `argx` as a drop-in replacement for `argparse`.
 
-`argx` supports python `3.7+`. Some of the later-introduced features are also supported in python 3.7. For example, `extend` action is added in python 3.8, `argx` supports in python 3.7.
+`argx` supports python `3.9+`. Some of the later-introduced features are also supported on older interpreters. For example, the `extend` action is added in python 3.8, and `argx` supports it on 3.7. The package metadata (`requires-python`) and the CI matrix both cover 3.9 through 3.14.
 
 [1]: https://img.shields.io/pypi/v/argx.svg?style=flat-square
 [2]: https://pypi.org/project/argx/
