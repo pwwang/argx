@@ -328,7 +328,7 @@ def test_dotted_positional_rejected_clearly():
     nothing to derive from. argparse accepts "a.b" and stores a literal
     attribute, which is not reachable as ns.a.b, so rejecting it is clearer.
     """
-    import pytest
+    # import pytest
 
     parser = ArgumentParser(prog="t")
     with pytest.raises(ValueError) as exc:
