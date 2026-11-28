@@ -257,3 +257,54 @@ def test_help_parse(capsys):
 
     # all options should be shown as no help + option is defined
     assert "<ns>" in capsys.readouterr().out
+
+
+def test_store_true_false_defaults_match_argparse():
+    """store_true defaults to False and store_false to True, like argparse."""
+    parser = ArgumentParser()
+    parser.add_argument("--on", action="store_true")
+    parser.add_argument("--off", action="store_false")
+    ns = parser.parse_args([])
+    assert ns.on is False
+    assert ns.off is True
+
+    # An explicit default still wins.
+    parser = ArgumentParser()
+    parser.add_argument("--on", action="store_true", default=True)
+    assert parser.parse_args([]).on is True
+
+
+def test_clear_append_resets_between_parses():
+    """A reused parser drops the default on every parse, not just the first."""
+    parser = ArgumentParser()
+    parser.add_argument("--item", action="clear_append", nargs="+", default=["d"])
+    assert parser.parse_args(["--item", "a"]).item == [["a"]]
+    assert parser.parse_args(["--item", "b"]).item == [["b"]]
+
+    parser = ArgumentParser()
+    parser.add_argument("--item", action="clear_extend", nargs="+", default=["d"])
+    assert parser.parse_args(["--item", "a", "b"]).item == ["a", "b"]
+    assert parser.parse_args(["--item", "c"]).item == ["c"]
+
+
+def test_brief_help_does_not_break_rich_help():
+    """format_help(plus=False) must not leave hidden actions suppressed."""
+    parser = ArgumentParser(add_help="h,help,h+,help+")
+    group = parser.add_argument_group("secret", show=False)
+    action = group.add_argument("--hidden", help="hidden opt")
+
+    assert "--hidden" in parser.format_help(plus=True)
+    parser.format_help(plus=False)
+    # The rich render still sees it, and the action's own help is intact.
+    assert "--hidden" in parser.format_help(plus=True)
+    assert action.help == "hidden opt"
+
+
+def test_format_help_is_idempotent():
+    """Rendering twice gives the same text and does not stack defaults."""
+    parser = ArgumentParser()
+    parser.add_argument("--v", default=1, help="val")
+    first = parser.format_help()
+    second = parser.format_help()
+    assert first == second
+    assert second.count("default: 1") == 1

@@ -169,3 +169,59 @@ def test_get_action():
     assert bar_action.default is False
 
     assert parser.get_action("baz") is None
+
+
+def test_print_help_file_is_positional():
+    """print_help(file) keeps the argparse signature: file comes first."""
+    import io
+
+    parser = ArgumentParser(prog="x")
+    buffer = io.StringIO()
+    parser.print_help(buffer)
+    assert "usage" in buffer.getvalue().lower()
+
+    buffer2 = io.StringIO()
+    parser.print_help(file=buffer2)
+    assert "usage" in buffer2.getvalue().lower()
+
+
+def test_add_help_accepts_prefixed_names():
+    """add_help tolerates options that already carry their dashes."""
+    cases = {
+        "h,help": ["-h", "--help"],
+        "-h,--help": ["-h", "--help"],
+        "--help": ["--help"],
+        "h": ["-h"],
+    }
+    for spec, expected in cases.items():
+        parser = ArgumentParser(prog="x", add_help=spec)
+        options = [o for a in parser._actions for o in a.option_strings]
+        assert options == expected, f"{spec!r} produced {options}"
+
+
+def test_add_help_keeps_plus_variants():
+    parser = ArgumentParser(prog="x", add_help="h,help,h+,help+")
+    options = [o for a in parser._actions for o in a.option_strings]
+    assert options == ["-h", "--help", "-h+", "--help+"]
+
+
+def test_add_argument_group_without_title():
+    """argparse allows an untitled group; rendering it must not crash."""
+    parser = ArgumentParser(prog="x", add_help=False)
+    parser.add_argument_group()
+    assert parser.format_help()
+
+
+def test_color_false_disables_ansi():
+    """color=False removes the escape codes that break piped output."""
+    parser = ArgumentParser(prog="x", color=False)
+    assert "\033" not in parser.format_help()
+
+    parser = ArgumentParser(prog="x", color=True)
+    assert "\033" in parser.format_help()
+
+    # And it survives the subparser path, which forwards color to parser_class.
+    parser = ArgumentParser(prog="x", color=False)
+    sub = parser.add_subparser("run")
+    sub.add_argument("--n")
+    assert "\033" not in parser.format_help()

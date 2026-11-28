@@ -37,7 +37,7 @@ from .action import (
     SubParserAction,
     HelpAction,
 )
-from .formatter import ChargedHelpFormatter
+from .formatter import ChargedHelpFormatter, style
 
 if TYPE_CHECKING:
     from argparse import Action, _FormatterClass
@@ -125,6 +125,9 @@ class ArgumentParser(APArgumentParser):
 
         self.exit_on_void = exit_on_void
         self.pre_parse = pre_parse
+        # Keep the flag on every Python version: argparse only stores it on 3.14+,
+        # and the help formatter needs it to decide on ANSI styling.
+        self.color = color
         self._subparsers_action: _SubParsersAction | None = None
 
         # Register our actions to override argparse's or add new ones
@@ -164,14 +167,17 @@ class ArgumentParser(APArgumentParser):
             if any(x.endswith("+") for x in old_add_help):
                 help_msg = f"{help_msg} (with + for more options)"
 
-            old_add_help = [
-                (
-                    f"{default_prefix * 2}{x}"
-                    if len(x.rstrip("+")) > 1
-                    else f"{default_prefix}{x}"
-                )
-                for x in old_add_help
-            ]
+            def _with_prefix(name: str) -> str:
+                # Accept both "h" and "-h"/"--help": strip any prefix the caller
+                # already supplied and re-add the one that matches the length.
+                bare = name.lstrip(self.prefix_chars)
+                plus = "+" if bare.endswith("+") else ""
+                bare = bare.rstrip("+")
+                if len(bare) > 1:
+                    return f"{default_prefix * 2}{bare}{plus}"
+                return f"{default_prefix}{bare}{plus}"
+
+            old_add_help = [_with_prefix(x) for x in old_add_help]
 
             self.add_argument(
                 *old_add_help,
@@ -283,6 +289,13 @@ class ArgumentParser(APArgumentParser):
         # default Namespace built from parser defaults
         if namespace is None:
             namespace = Namespace()
+
+        # A clear_* action drops its default the first time it receives a value.
+        # Reset that flag so a parser reused for several parses keeps behaving
+        # the same way instead of slowly accumulating the previous results.
+        for action in self._actions:
+            if isinstance(action, ClearAppendAction):
+                action.received = False
 
         if callable(self.pre_parse):
             new_args = self.pre_parse(self, args, namespace)
@@ -498,12 +511,15 @@ class ArgumentParser(APArgumentParser):
 
     def print_help(  # type: ignore[override]
         self,
-        plus: bool = False,
         file: IO[str] | None = None,
+        plus: bool = False,
     ) -> None:
         """Print the help message.
 
         Modify to handle plus.
+
+        `file` is positional and comes first so `print_help(sys.stderr)` keeps
+        working as it does in `argparse`.
         """
         if file is None:
             file = sys.stdout
@@ -517,39 +533,56 @@ class ArgumentParser(APArgumentParser):
         """
         formatter = self._get_formatter()
 
-        # usage
-        formatter.add_usage(self.usage, self._actions, self._mutually_exclusive_groups)
-
-        # description
-        formatter.add_text(self.description)
-        # positionals, optionals and user-defined groups
-        for action_group in sorted(
-            self._action_groups,
-            key=lambda x: (x.order, x.title),  # type: ignore[return-value]
-        ):
-            if not plus and not showable(action_group):
-                for action in action_group._group_actions:
-                    # hide them in usage as well
-                    action.help = SUPPRESS
-                continue
-
-            formatter.start_section(
-                "\033[1m\033[4m"
-                f"{format_title(action_group.title)}"  # type: ignore[arg-type]
-                "\033[0m\033[0m"
+        # Rendering rewrites action.help: hidden groups and non-showable actions
+        # are set to SUPPRESS, and the default is appended to visible ones.
+        # Snapshot the originals and put them back afterwards, or one brief
+        # render leaves `--help+` unable to show the options it just hid.
+        saved_help = [(action, action.help) for action in self._actions]
+        # Same for the usage line and group headers, which carry ANSI styling.
+        formatter.color = self.color if hasattr(self, "color") else True
+        try:
+            # usage
+            formatter.add_usage(
+                self.usage, self._actions, self._mutually_exclusive_groups
             )
-            formatter.add_text(action_group.description)
-            formatter.add_arguments(  # type: ignore[call-arg]
-                action_group._group_actions,
-                plus,  # type: ignore[arg-type]
-            )
-            formatter.end_section()
 
-        # epilog
-        formatter.add_text(self.epilog)
+            # description
+            formatter.add_text(self.description)
+            # positionals, optionals and user-defined groups
+            for action_group in sorted(
+                self._action_groups,
+                key=lambda x: (
+                    getattr(x, "order", 0),
+                    x.title or "",  # argparse allows a group with no title
+                ),
+            ):
+                if not plus and not showable(action_group):
+                    for action in action_group._group_actions:
+                        # hide them in usage as well
+                        action.help = SUPPRESS
+                    continue
 
-        # determine help from format above
-        return formatter.format_help()
+                formatter.start_section(
+                    style(
+                        format_title(action_group.title),  # type: ignore[arg-type]
+                        formatter.color,
+                    )
+                )
+                formatter.add_text(action_group.description)
+                formatter.add_arguments(  # type: ignore[call-arg]
+                    action_group._group_actions,
+                    plus,  # type: ignore[arg-type]
+                )
+                formatter.end_section()
+
+            # epilog
+            formatter.add_text(self.epilog)
+
+            # determine help from format above
+            return formatter.format_help()
+        finally:
+            for action, help_ in saved_help:
+                action.help = help_
 
     def _add_decedents(
         self,

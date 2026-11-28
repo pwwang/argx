@@ -30,9 +30,6 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.setuptools.package-data]
-argx = ["py.typed"]
-
 [tool.mypy]
 ignore_missing_imports = true
 allow_redefinition = true

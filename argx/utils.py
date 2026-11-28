@@ -96,6 +96,8 @@ def showable(obj: Any) -> bool:
     return getattr(obj, "show", True)
 
 
-def format_title(title: str) -> str:
+def format_title(title: str | None) -> str:
     """Format a group title"""
+    if not title:  # argparse allows a group with no title
+        return ""
     return ' '.join(map(lambda s: s[0].upper() + s[1:], title.split()))
