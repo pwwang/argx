@@ -131,11 +131,22 @@ class ChargedHelpFormatter(HelpFormatter):
                 and isinstance(action.default, bool)
             )
 
+            # [nodefault] must be consumed BEFORE the default is appended.
+            # Stripping it afterwards left "--baz baz [default: 3]" behind,
+            # which is the opposite of what the marker asks for.
+            wants_no_default = (
+                isinstance(action.help, str)
+                and action.help.rstrip().endswith("[nodefault]")
+            )
+            if wants_no_default:
+                action.help = action.help.rstrip()[:-11].rstrip()
+
             if (
                 action.help is not SUPPRESS
                 and action.default is not None
                 and action.default is not SUPPRESS
                 and not is_flag_default
+                and not wants_no_default
             ):
                 help = action.help or ""
 
@@ -144,12 +155,6 @@ class ChargedHelpFormatter(HelpFormatter):
                     action.help = (
                         f"{help}{sep}[default: %(default)s]"
                     )
-
-            if (
-                isinstance(action.help, str)
-                and action.help.rstrip().endswith("[nodefault]")
-            ):
-                action.help = action.help.rstrip()[:-11].rstrip()
 
             self.add_argument(action)
 

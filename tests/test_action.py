@@ -308,3 +308,30 @@ def test_format_help_is_idempotent():
     second = parser.format_help()
     assert first == second
     assert second.count("default: 1") == 1
+
+
+def test_nodefault_suppresses_default():
+    """[nodefault] removes the default from the help, as documented."""
+    parser = ArgumentParser()
+    parser.add_argument("--baz", type=int, default=3, help="baz [nodefault]")
+    lines = [ln.strip() for ln in parser.format_help().splitlines()]
+    line = [ln for ln in lines if ln.startswith("--baz")][0]
+    assert line.split("--baz BAZ")[-1].strip() == "baz", line
+    assert "default" not in line, line
+
+    # Without the marker the default is still shown.
+    parser = ArgumentParser()
+    parser.add_argument("--foo", type=int, default=1, help="foo")
+    lines = [ln.strip() for ln in parser.format_help().splitlines()]
+    line = [ln for ln in lines if ln.startswith("--foo")][0]
+    assert "[default: 1]" in line, line
+
+
+def test_flag_defaults_not_shown_in_help():
+    """Boolean switches do not advertise a default the user cannot see."""
+    parser = ArgumentParser()
+    parser.add_argument("--on", action="store_true", help="a switch")
+    parser.add_argument("--off", action="store_false", help="another")
+    text = parser.format_help()
+    assert "[default: False]" not in text
+    assert "[default: True]" not in text
