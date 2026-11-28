@@ -50,9 +50,14 @@ build-backend = "hatchling.build"
 [tool.mypy]
 ignore_missing_imports = true
 allow_redefinition = true
-disable_error_code = ["attr-defined", "no-redef", "union-attr"]
 show_error_codes = true
-strict_optional = false
+# strict_optional is on, so Optional handling is checked. The package ships a
+# py.typed marker, so this is what downstream users are typed against.
+strict_optional = true
+# Tighter than the previous `disable_error_code` list, which silently ignored
+# attr-defined, no-redef and union-attr for the whole package.
+warn_unused_ignores = true
+warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 addopts = "-vv --cov-config=.coveragerc --cov=argx --cov-report xml:.coverage.xml --cov-report term-missing"

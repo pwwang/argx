@@ -93,7 +93,7 @@ def add_attribute(
         # class reports (self, *args, **kwargs) through inspect, which hides
         # every documented parameter from IDEs, sphinx and help().
         try:
-            new_init.__signature__ = signature(old_init)
+            new_init.__signature__ = signature(old_init)  # type: ignore[attr-defined]
         except (ValueError, TypeError):  # pragma: no cover - builtins
             pass
 

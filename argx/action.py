@@ -138,12 +138,12 @@ class ClearAppendAction(AppendAction):
         option_string: str | None = None,
     ) -> None:
         ns, dest = get_ns_dest(namespace, self.dest)
+        items: list[Any]
         if not self.received:
             items = []
             self.received = True
         else:
-            items = getattr(ns, dest, None)
-            items = copy_items(items)
+            items = copy_items(getattr(ns, dest, None))
 
         items.append(values)
         setattr(ns, dest, items)
@@ -158,14 +158,17 @@ class ClearExtendAction(ClearAppendAction):
         option_string: str | None = None,
     ) -> None:
         ns, dest = get_ns_dest(namespace, self.dest)
+        items: list[Any]
         if not self.received:
             items = []
             self.received = True
         else:
-            items = getattr(ns, dest, None)
-            items = copy_items(items)
+            items = copy_items(getattr(ns, dest, None))
 
-        items.extend(values)  # type: ignore[union-attr]
+        # argparse hands an extend action a non-empty sequence or a single
+        # value; a bare string is already an iterable of its characters, so
+        # only None needs rejecting, and that case cannot occur here.
+        items.extend(values)  # type: ignore[arg-type]
         setattr(ns, dest, items)
 
 
@@ -208,7 +211,7 @@ class SubParserAction(_SubParsersAction):
 
     def add_parser(self, *args, **kwargs) -> ArgumentParser:
         parser = super().add_parser(*args, **kwargs)
-        parser.parent = self.parent  # type: ignore[assignment]
+        parser.parent = self.parent  # type: ignore[attr-defined]
         return parser
 
 
@@ -226,7 +229,7 @@ class HelpAction(_HelpAction):
             plus=option_string.endswith("+")  # type: ignore[union-attr]
             # Or no + option defined at all, all options are shown
             or not any(
-                h.endswith("+") for h in parser.add_help  # type: ignore[union-attr]
+                h.endswith("+") for h in parser.add_help  # type: ignore[attr-defined]
             )
         )
         parser.exit()

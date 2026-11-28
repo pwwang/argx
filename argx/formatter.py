@@ -103,7 +103,7 @@ class ChargedHelpFormatter(HelpFormatter):
 
         return format
 
-    def add_arguments(  # type: ignore[override]
+    def add_arguments(
         self,
         actions: Iterable[Action],
         plus: bool = True,
@@ -138,7 +138,7 @@ class ChargedHelpFormatter(HelpFormatter):
                 isinstance(action.help, str)
                 and action.help.rstrip().endswith("[nodefault]")
             )
-            if wants_no_default:
+            if wants_no_default and isinstance(action.help, str):
                 action.help = action.help.rstrip()[:-11].rstrip()
 
             if (
