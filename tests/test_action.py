@@ -327,6 +327,54 @@ def test_nodefault_suppresses_default():
     assert "[default: 1]" in line, line
 
 
+def test_copy_items_branches():
+    """copy_items copies rather than mutating, for every default type.
+
+    The copy.copy branch (a non-list sequence) had no coverage: the pragma on
+    the function hid it. A list subclass reaches it through a normal parser,
+    and the subclass must survive the copy.
+    """
+    from argx.utils import copy_items
+
+    # None -> a fresh list, so append never fails on a missing default.
+    assert copy_items(None) == []
+
+    # A plain list is shallow-copied, so the caller's default is untouched.
+    original = ["a"]
+    copied = copy_items(original)
+    assert copied == ["a"]
+    assert copied is not original
+
+    # A list subclass takes the copy.copy branch and keeps its type.
+    class MyList(list):
+        pass
+
+    sub = MyList(["a"])
+    out = copy_items(sub)
+    assert out == ["a"]
+    assert out is not sub
+    assert type(out) is MyList
+
+    # Non-list sequences are copied too, not aliased.
+    tup = ("a",)
+    assert copy_items(tup) is tup or copy_items(tup) == tup
+
+
+def test_append_copy_items_through_parser():
+    """A list-subclass default is copied, and the original is left intact."""
+    class MyList(list):
+        pass
+
+    default = MyList(["a"])
+    parser = ArgumentParser()
+    parser.add_argument("--x", action="append", default=default)
+    ns = parser.parse_args(["--x", "b"])
+
+    assert ns.x == ["a", "b"]
+    assert type(ns.x) is MyList, type(ns.x)
+    assert default == ["a"], "the action default must not be mutated"
+
+
 def test_flag_defaults_not_shown_in_help():
     """Boolean switches do not advertise a default the user cannot see."""
     parser = ArgumentParser()

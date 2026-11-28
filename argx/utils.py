@@ -42,7 +42,7 @@ def get_ns_dest(namespace: Namespace, dest: str) -> tuple[Namespace, str]:
     return ns, keys[-1]
 
 
-def copy_items(items: Any) -> Any:  # pragma: no cover
+def copy_items(items: Any) -> Any:
     """Copy items if needed, copied from argparse"""
     if items is None:
         return []
