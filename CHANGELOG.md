@@ -5,7 +5,7 @@ All notable changes to `argx` are recorded here. The format follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The released version number lives in
 `argx/__init__.py`; `pyproject.toml` reads it through `dynamic = ["version"]`.
 
-## [Unreleased]
+## 0.4.6
 
 ### Fixed
 
