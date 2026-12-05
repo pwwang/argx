@@ -1,3 +1,5 @@
+import json
+
 import pytest  # noqa: F401
 from pathlib import Path
 from argx import ArgumentParser
@@ -227,21 +229,24 @@ def test_color_false_disables_ansi():
     assert "\033" not in parser.format_help()
 
 
-def test_namespace_options_have_no_flat_dotted_keys():
-    """Dotted dests live in the nested Namespace, not as flat vars(args) keys.
+def test_namespace_options_keep_flat_dotted_keys_in_sync():
+    """Dotted dests keep a flat alias that mirrors the nested value.
 
     argparse's own default pass sets every action.dest as a flat attribute, so
-    vars(args)['foo.bar'] = None sat beside args.foo.bar. README documents the
-    nested shape only.
+    vars(args)['foo.bar'] used to hold the default beside the nested
+    args.foo.bar. 0.4.7 keeps the flat key but refreshes it with the parsed
+    value, so consumers that read or delete it keep working.
     """
     parser = ArgumentParser()
     parser.add_argument("--foo.bar", type=int)
-    parser.add_argument("--foo.baz", type=int)
+    parser.add_argument("--foo.baz", type=int, default=42)
     ns = parser.parse_args(["--foo.bar", "1"])
 
     assert ns.foo.bar == 1
-    assert ns.foo.baz is None
-    assert not [k for k in vars(ns) if "." in k], vars(ns)
+    assert ns.foo.baz == 42
+    # Overridden and defaulted values both mirror the nested namespace.
+    assert vars(ns)["foo.bar"] == ns.foo.bar == 1
+    assert vars(ns)["foo.baz"] == ns.foo.baz == 42
 
     # The documented namespace-action example keeps nested values too.
     parser = ArgumentParser()
@@ -253,7 +258,44 @@ def test_namespace_options_have_no_flat_dotted_keys():
         ["--foo", '{"bar": 1, "baz": 2, "qux": 3}', "--foo.qux", "4"]
     )
     assert vars(ns.foo) == {"bar": 1, "baz": 2, "qux": 4}, vars(ns.foo)
+    assert vars(ns)["foo.qux"] == ns.foo.qux == 4
+
+    # A parser without dotted dests gains no dotted keys.
+    parser = ArgumentParser()
+    parser.add_argument("--bar", type=int)
+    ns = parser.parse_args(["--bar", "1"])
     assert not [k for k in vars(ns) if "." in k], vars(ns)
+
+
+def test_flat_dotted_alias_agrees_across_access_paths():
+    """Every way of reading a dotted dest returns the parsed value."""
+    parser = ArgumentParser()
+    parser.add_argument("--foo.bar", type=int, default=42)
+    ns = parser.parse_args(["--foo.bar", "7"])
+
+    assert ns.foo.bar == 7
+    assert vars(ns)["foo.bar"] == 7
+    assert getattr(ns, "foo.bar") == 7
+    # The concrete wrong-value symptom: flat vars() serialised the stale default.
+    dotted = {k: v for k, v in vars(ns).items() if "." in k}
+    assert json.loads(json.dumps(dotted))["foo.bar"] == 7
+
+
+def test_deleting_flat_dotted_keys_does_not_raise():
+    """A downstream consumer deletes the flat dotted aliases (as immunopipe did)."""
+    parser = ArgumentParser()
+    parser.add_argument("--gbatch.profile", default="default")
+    parser.add_argument("--gbatch.assay", default="rna")
+    parser.add_argument("--gbatch.workdir", default=".")
+    ns = parser.parse_args(
+        ["--gbatch.profile", "custom", "--gbatch.assay", "atac"]
+    )
+
+    names = [k for k in vars(ns) if "." in k]
+    assert names
+    for name in names:
+        delattr(ns, name)
+    assert not [k for k in vars(ns) if "." in k]
 
 
 # Every extension the loaders resolve, with a body valid for each format.

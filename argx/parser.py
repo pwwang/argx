@@ -362,13 +362,27 @@ class ArgumentParser(APArgumentParser):
 
         parsed_args, argv = super().parse_known_args(new_args, namespace)
 
-        # argparse's own default pass sets every action dest as a flat attribute,
-        # so a dotted dest like "foo.bar" leaves vars(args)['foo.bar'] = None
-        # beside the nested Namespace it belongs in. README documents the
-        # nested shape (args.foo.bar), so drop the flat leftover.
+        # Keep the flat dotted alias for backwards compatibility, but give it the
+        # value that was actually parsed. argparse's default pass writes each
+        # action's default there and nothing refreshes it afterwards, so the flat
+        # key used to hold a stale default.
         for action in self._actions:
-            if "." in action.dest and action.dest in vars(parsed_args):
-                delattr(parsed_args, action.dest)
+            if "." not in action.dest:
+                continue
+            keys = action.dest.split(".")
+            target: Any = parsed_args
+            for key in keys[:-1]:
+                target = getattr(target, key, None)
+                if target is None:
+                    break
+            if target is None:
+                continue
+            value = (
+                target.get(keys[-1], None)
+                if isinstance(target, dict)
+                else getattr(target, keys[-1], None)
+            )
+            setattr(parsed_args, action.dest, value)
 
         argv = files + argv
         if not argv and not args and self.exit_on_void:

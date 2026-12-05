@@ -5,6 +5,22 @@ All notable changes to `argx` are recorded here. The format follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The released version number lives in
 `argx/__init__.py`; `pyproject.toml` reads it through `dynamic = ["version"]`.
 
+## 0.4.7
+
+### Fixed
+
+- 0.4.6 removed the flat dotted aliases from the parsed namespace, which was a breaking change in a
+  patch release. Code that read or deleted a key such as `vars(args)["foo.bar"]` raised
+  `AttributeError: 'Namespace' object has no attribute 'foo.bar'`, as a downstream consumer did with
+  `delattr(cfg, f"gbatch.{key}")`. The aliases are kept again, and they now carry the value that was
+  actually parsed instead of the stale default written by argparse's default pass. The nested
+  `args.foo.bar` form is unchanged and the flat key references the same object.
+
+### Changed
+
+- The flat dotted aliases remain deprecated and will be removed in a future minor release, not in a
+  patch release.
+
 ## 0.4.6
 
 ### Fixed
