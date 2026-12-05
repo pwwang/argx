@@ -377,6 +377,9 @@ class ArgumentParser(APArgumentParser):
                     break
             if target is None:
                 continue
+            # get_ns_dest creates Namespace parents, so the dict branch is
+            # defensive only (a caller may pass a dict-backed namespace such
+            # as diot.Diot).
             value = (
                 target.get(keys[-1], None)
                 if isinstance(target, dict)

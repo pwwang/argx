@@ -281,6 +281,22 @@ def test_flat_dotted_alias_agrees_across_access_paths():
     assert json.loads(json.dumps(dotted))["foo.bar"] == 7
 
 
+def test_flat_dotted_alias_shares_container_identity():
+    """The flat alias references the nested value, not a copy of it.
+
+    A mutable container (here, the list built by ``append``) must be shared
+    between both access paths, as it was with argparse's own default pass, so a
+    consumer mutating one of them sees the change through the other.
+    """
+    parser = ArgumentParser()
+    parser.add_argument("--l.v", action="append", default=["a"])
+    ns = parser.parse_args(["--l.v", "b"])
+
+    assert ns.l.v == ["a", "b"]
+    assert vars(ns)["l.v"] == ["a", "b"]
+    assert vars(ns)["l.v"] is ns.l.v
+
+
 def test_deleting_flat_dotted_keys_does_not_raise():
     """A downstream consumer deletes the flat dotted aliases (as immunopipe did)."""
     parser = ArgumentParser()
