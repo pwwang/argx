@@ -120,8 +120,8 @@ class ArgumentParser(APArgumentParser):
             "add_help": add_help,
             "allow_abbrev": allow_abbrev,
         }
-        if sys.version_info >= (3, 9):  # pragma: no cover
-            kwargs["exit_on_error"] = exit_on_error
+        # requires-python >= 3.9, so argparse always accepts exit_on_error
+        kwargs["exit_on_error"] = exit_on_error
         if sys.version_info >= (3, 14):  # pragma: no cover
             # Required by subparsers, which pass color to parser_class
             kwargs["color"] = color
