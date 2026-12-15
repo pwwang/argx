@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import sys
 from typing import IO, TYPE_CHECKING, Any, Callable, Sequence
-from pathlib import Path
 from gettext import gettext as _
 from argparse import (
     SUPPRESS,
@@ -11,8 +10,6 @@ from argparse import (
     ArgumentParser as APArgumentParser,
     Namespace,
 )
-
-from simpleconf import Config
 
 from . import type_
 from .utils import (
@@ -153,6 +150,8 @@ class ArgumentParser(APArgumentParser):
         self.register("action", "namespace", NamespaceAction)
         self.register("action", "parsers", SubParserAction)
         self.register("action", "help", HelpAction)
+        from pathlib import Path
+
         self.register("type", "py", type_.py)
         self.register("type", "json", type_.json)
         self.register("type", "path", Path)
@@ -406,6 +405,8 @@ class ArgumentParser(APArgumentParser):
             optionalize (bool): Whether to make the arguments optional if
                 they are required.
         """
+        from simpleconf import Config
+
         conf = Config.load(*configs)
         for action in self._actions:
             if "." not in action.dest and action.dest in conf:
@@ -736,6 +737,8 @@ class ArgumentParser(APArgumentParser):
         Returns:
             ArgumentParser: The ArgumentParser
         """
+        from simpleconf import Config
+
         config = Config.load(*configs)
         mutually_exclusive_groups = config.pop("mutually_exclusive_groups", [])
         groups = config.pop("groups", [])
@@ -769,3 +772,14 @@ class _ArgumentGroup(APArgumentGroup):
 class _NamespaceArgumentGroup(_ArgumentGroup):
     # Provided by the add_attribute decorator.
     name: str
+
+
+def __getattr__(name: str):
+    # Kept importable for backwards compatibility, loaded on demand.
+    if name == "Config":
+        from simpleconf import Config
+        return Config
+    if name == "Path":
+        from pathlib import Path
+        return Path
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
