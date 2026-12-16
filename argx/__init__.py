@@ -24,8 +24,14 @@ _ARGPARSE_NAMES = (
 )
 _SUBMODULES = ("parser", "utils", "action", "type_", "formatter")
 
+# Not imported from typing: importing typing costs ~5 ms at runtime, which
+# would dwarf this module's own import time. mypy still resolves `Any`.
+TYPE_CHECKING = False
+if TYPE_CHECKING:  # pragma: no cover
+    from typing import Any
 
-def __getattr__(name: str):
+
+def __getattr__(name: str) -> "Any":
     # Imported lazily: argx.parser pulls in argparse/simpleconf/typing, which
     # is not needed just to import argx.
     from importlib import import_module

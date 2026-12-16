@@ -774,7 +774,7 @@ class _NamespaceArgumentGroup(_ArgumentGroup):
     name: str
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     # Kept importable for backwards compatibility, loaded on demand.
     if name == "Config":
         from simpleconf import Config
