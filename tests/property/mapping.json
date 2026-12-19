@@ -1,0 +1,256 @@
+{
+ "repo": "argx",
+ "tests": [
+  {
+   "nodeid": "tests/property/test_dotted_alias.py::test_flat_dotted_alias_mirrors_nested_value",
+   "invariant": "Every dotted option dest keeps a flat namespace alias whose value equals (and for mutable containers is) the parsed nested value, including defaults and overrides.",
+   "primary_fix": "70b67dda4b21df3cad3a56c326d28f8f4a7b5052",
+   "fix_commits": [
+    "70b67dda4b21df3cad3a56c326d28f8f4a7b5052"
+   ],
+   "pre_fix_commit": "e0422e9a0c2c80199da32cf35a919d46b890aa9a",
+   "demonstrated": "confirmed: FAILED at pre-fix e0422e9a0c"
+  },
+  {
+   "nodeid": "tests/property/test_dotted_alias.py::test_dotted_namespace_preserves_hyphenated_keys",
+   "invariant": "Dotted namespace option names preserve the exact spelling of hyphenated (and non-identifier) key segments, with no underscore-transformed phantom keys.",
+   "primary_fix": "5f3b076757239bbfa55460352ccb4a692a72fcaa",
+   "fix_commits": [
+    "5f3b076757239bbfa55460352ccb4a692a72fcaa"
+   ],
+   "pre_fix_commit": "b5b5c519b9f6123ead8b473e50cf58c0df083cc8",
+   "demonstrated": "confirmed: FAILED at pre-fix b5b5c519b9"
+  },
+  {
+   "nodeid": "tests/property/test_config_defaults.py::test_fromfile_non_python_config_applies_defaults",
+   "invariant": "Loading defaults from any non-Python @config file applies matching values to required actions and makes them optional, including nested dotted keys.",
+   "primary_fix": "c3b2ccfda3f3c3ea428fc92c58223e46462bdc22",
+   "fix_commits": [
+    "c3b2ccfda3f3c3ea428fc92c58223e46462bdc22"
+   ],
+   "pre_fix_commit": "3c467b9eade86c6904b46e1fbea6e06f999e8b19",
+   "demonstrated": "confirmed: FAILED at pre-fix 3c467b9ead"
+  },
+  {
+   "nodeid": "tests/property/test_pre_parse_hook.py::test_pre_parse_hook_is_public_and_swappable",
+   "invariant": "The pre_parse hook is exposed under its documented public attribute and the currently assigned hook governs each parse; returning None leaves arguments unchanged.",
+   "primary_fix": "fd999224cb0e187d569b81f7a338a943769da647",
+   "fix_commits": [
+    "fd999224cb0e187d569b81f7a338a943769da647"
+   ],
+   "pre_fix_commit": "da6764b9088ef02ec018cc58d2c8f38ad5239914",
+   "demonstrated": "confirmed: FAILED at pre-fix da6764b908"
+  },
+  {
+   "nodeid": "tests/property/test_usage_prefix.py::test_usage_prefix_is_not_corrupted",
+   "invariant": "Usage formatting leaves an empty prefix unstyled and identical to argparse, and capitalizes/stylizes only the implicit \"usage\" prefix.",
+   "primary_fix": "60b5fe7fea5545839896a5c55b49dded58b26ab1",
+   "fix_commits": [
+    "60b5fe7fea5545839896a5c55b49dded58b26ab1"
+   ],
+   "pre_fix_commit": "23c28f53eb39d1a2387532048c69debe67f6555b",
+   "demonstrated": "confirmed: FAILED at pre-fix 23c28f53eb"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_help_formatting_is_pure_and_honors_markers",
+   "invariant": "Rendering help in any plus-mode sequence is history-independent and restores every action.help unchanged, while [nodefault] suppresses defaults and hidden groups appear only in plus mode.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_color_option_controls_ansi_in_help",
+   "invariant": "ArgumentParser honors its color flag in rendered help: escape sequences are present if and only if color is True.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "f967e74b10120c423eb141891515727086c9ca0c",
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_add_help_option_names_are_normalized",
+   "invariant": "Each add_help token, bare or already prefixed, normalizes to one short dash for a single-letter name and two for longer names, preserving \"+\" suffixes and order.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "328139eb76c48e68971c175cce308aea5c173699",
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_boolean_flag_actions_have_argparse_defaults",
+   "invariant": "store_true defaults to False and store_false to True when absent, while explicit defaults (including None) and the const value on presence match argparse semantics.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_dotted_positional_rejected_with_clear_error",
+   "invariant": "A positional argument whose name contains \".\" raises a descriptive ValueError mentioning the name and optional form, while plain positionals and dotted optionals still parse.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_reused_parser_matches_fresh_parser_for_clear_actions",
+   "invariant": "A parser reused across several parse_args calls yields the same results as a fresh parser for clear_append and clear_extend actions, always dropping the default on the first occurrence per parse.",
+   "primary_fix": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "fix_commits": [
+    "01fbaa6481d7d91691daba0ab8e649249ae25ad1"
+   ],
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "demonstrated": "confirmed: FAILED at pre-fix 35cb286c0f"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_namespace_action_rejects_malformed_payloads_cleanly",
+   "invariant": "The namespace action spreads valid JSON dict payloads into the namespace and rejects non-dict JSON or non-string values via parser.error (SystemExit), never raw TypeError/UnboundLocalError.",
+   "primary_fix": "8ad19a35d75cf04091d60f40c4ec7f9affced1dd",
+   "fix_commits": [
+    "3c467b9eade86c6904b46e1fbea6e06f999e8b19",
+    "8ad19a35d75cf04091d60f40c4ec7f9affced1dd"
+   ],
+   "pre_fix_commit": "d050db0652d17e5064055d8c7202b40c8da4eb29",
+   "demonstrated": "confirmed: FAILED at pre-fix d050db0652"
+  },
+  {
+   "nodeid": "tests/property/test_public_api.py::test_public_exports_are_explicit_and_complete",
+   "invariant": "The package defines an explicit unique __all__ whose names all resolve and exactly match the names exported by \"from argx import *\".",
+   "primary_fix": "8ad19a35d75cf04091d60f40c4ec7f9affced1dd",
+   "fix_commits": [
+    "8ad19a35d75cf04091d60f40c4ec7f9affced1dd"
+   ],
+   "pre_fix_commit": "d050db0652d17e5064055d8c7202b40c8da4eb29",
+   "demonstrated": "confirmed: FAILED at pre-fix d050db0652"
+  }
+ ],
+ "commits": [
+  {
+   "sha": "70b67dda4b21df3cad3a56c326d28f8f4a7b5052",
+   "date": "2026-12-05",
+   "subject": "fix: keep flat dotted aliases and give them the parsed value",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_dotted_alias.py::test_flat_dotted_alias_mirrors_nested_value"
+  },
+  {
+   "sha": "8582ab1ea512347ca2a2623f7156560f2fbd14bd",
+   "date": "2026-11-28",
+   "subject": "chore: enable mypy strict and fix all 32 issues it reported (#3)",
+   "module": "-",
+   "kind": "code",
+   "test": null,
+   "reason": "typing/lint/style only - no runtime change (mypy strict annotations and type-ignore cleanups; commit body records unchanged behaviour probes)"
+  },
+  {
+   "sha": "1da0277a5744d991822a3759b784af984e252597",
+   "date": "2026-11-28",
+   "subject": "chore: tighten mypy, add a changelog, correct the python support line (#2)",
+   "module": "-",
+   "kind": "code",
+   "test": null,
+   "reason": "typing/lint/style only - no runtime change (stricter mypy annotations, redundant type-ignore removals, declaration-only class attributes)"
+  },
+  {
+   "sha": "01fbaa6481d7d91691daba0ab8e649249ae25ad1",
+   "date": "2026-11-28",
+   "subject": "fix: correct silently wrong values, help-render state, README alignment, and version drift (#1)",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_help_formatting.py::test_help_formatting_is_pure_and_honors_markers"
+  },
+  {
+   "sha": "f967e74b10120c423eb141891515727086c9ca0c",
+   "date": "2026-10-08",
+   "subject": "fix: add color option to ArgumentParser for help message for python 3.14",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_help_formatting.py::test_color_option_controls_ansi_in_help"
+  },
+  {
+   "sha": "8ad19a35d75cf04091d60f40c4ec7f9affced1dd",
+   "date": "2026-04-16",
+   "subject": "style: fix type annotations",
+   "module": "argx/__init__.py",
+   "kind": "code",
+   "test": "tests/property/test_public_api.py::test_public_exports_are_explicit_and_complete"
+  },
+  {
+   "sha": "3af3d7c808d301bc1f7f9d0a6304f704b02d52b1",
+   "date": "2025-12-29",
+   "subject": "fix: update dependency installation to include all extras for poetry",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "CI workflow and lockfile only (poetry extras install) - no package runtime change"
+  },
+  {
+   "sha": "328139eb76c48e68971c175cce308aea5c173699",
+   "date": "2025-02-06",
+   "subject": "fix: improve help option formatting in ArgumentParser",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_help_formatting.py::test_add_help_option_names_are_normalized"
+  },
+  {
+   "sha": "c3b2ccfda3f3c3ea428fc92c58223e46462bdc22",
+   "date": "2024-08-10",
+   "subject": "style: fix type issues",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_config_defaults.py::test_fromfile_non_python_config_applies_defaults"
+  },
+  {
+   "sha": "3c467b9eade86c6904b46e1fbea6e06f999e8b19",
+   "date": "2024-08-10",
+   "subject": "style: fix typing annotations",
+   "module": "argx/action.py",
+   "kind": "code",
+   "test": "tests/property/test_parsing_properties.py::test_namespace_action_rejects_malformed_payloads_cleanly"
+  },
+  {
+   "sha": "5f3b076757239bbfa55460352ccb4a692a72fcaa",
+   "date": "2023-10-05",
+   "subject": "\ud83d\udc1b Fix keys with dash (-) being transformed for namespace actions",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_dotted_alias.py::test_dotted_namespace_preserves_hyphenated_keys"
+  },
+  {
+   "sha": "60b5fe7fea5545839896a5c55b49dded58b26ab1",
+   "date": "2023-02-28",
+   "subject": "\ud83d\udc1b Fix prefix formatting in usage",
+   "module": "argx/formatter.py",
+   "kind": "code",
+   "test": "tests/property/test_usage_prefix.py::test_usage_prefix_is_not_corrupted"
+  },
+  {
+   "sha": "fd999224cb0e187d569b81f7a338a943769da647",
+   "date": "2023-02-28",
+   "subject": "\u270f\ufe0f Fix typo for pre_parse attribute",
+   "module": "argx/parser.py",
+   "kind": "code",
+   "test": "tests/property/test_pre_parse_hook.py::test_pre_parse_hook_is_public_and_swappable"
+  },
+  {
+   "sha": "7456d274a6958393b3dfccb29374462e68377f4f",
+   "date": "2023-02-18",
+   "subject": "\ud83d\udc1b Fix backward compatibility",
+   "module": "argparse_charged/action.py",
+   "kind": "code",
+   "test": null,
+   "reason": "Python <3.9 compatibility only in the legacy argparse_charged package (optional extend/exit_on_error fallbacks); the package was later renamed to argx and the supported runtime is Python 3.9+"
+  }
+ ]
+}

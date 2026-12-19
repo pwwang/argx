@@ -37,6 +37,7 @@ path = "argx/__init__.py"
 [dependency-groups]
 dev = [
     "flake8>=7,<8",
+    "hypothesis>=6.141.1",
     "mypy>=1,<2",
     "pytest>=8,<9",
     "pytest-cov>=6,<7",

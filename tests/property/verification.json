@@ -1,0 +1,117 @@
+{
+ "repo": "argx",
+ "suite": {
+  "rc": 0,
+  "wall_s": 5.0,
+  "tail": ".............                                                            [100%]\n============================= slowest 5 durations ==============================\n4.11s call     tests/property/test_config_defaults.py::test_fromfile_non_python_config_applies_defaults\n0.08s call     tests/property/test_help_formatting.py::test_help_formatting_is_pure_and_honors_markers\n0.07s call     tests/property/test_parsing_properties.py::test_namespace_action_rejects_malformed_payloads_cleanly\n0.06s call     tests/property/test_help_formatting.py::test_color_option_controls_ansi_in_help\n0.06s call     tests/property/test_help_formatting.py::test_add_help_option_names_are_normalized\n13 passed in 4.76s",
+  "stderr": ""
+ },
+ "collect_missing": [],
+ "prefix_results": [
+  {
+   "nodeid": "tests/property/test_dotted_alias.py::test_flat_dotted_alias_mirrors_nested_value",
+   "pre_fix_commit": "e0422e9a0c2c80199da32cf35a919d46b890aa9a",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 5.5,
+   "tail": "E       segs_b=['a-c', 'a\u03bb-c'],\nE       default_a=0,\nE       provided_a=None,\nE       default_b=[],\nE       provided_b=[],\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_dotted_alias.py::test_flat_dotted_alias_mirrors_nested_value\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.58s"
+  },
+  {
+   "nodeid": "tests/property/test_dotted_alias.py::test_dotted_namespace_preserves_hyphenated_keys",
+   "pre_fix_commit": "b5b5c519b9f6123ead8b473e50cf58c0df083cc8",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.3,
+   "tail": "E   Failing test case: test_dotted_namespace_preserves_hyphenated_keys(\nE       # The test always failed when commented parts were varied together.\nE       segs=['a-9', 'a-9'],  # or any other generated value\nE       default=0,  # or any other generated value\nE       provided=None,  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_dotted_alias.py::test_dotted_namespace_preserves_hyphenated_keys\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.82s"
+  },
+  {
+   "nodeid": "tests/property/test_config_defaults.py::test_fromfile_non_python_config_applies_defaults",
+   "pre_fix_commit": "3c467b9eade86c6904b46e1fbea6e06f999e8b19",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.0,
+   "tail": "mfile_non_python_config_applies_defaults(\nE       # The test always failed when commented parts were varied together.\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-303/test_fromfile_non_python_confi0'),\nE       conf={'k': 0},  # or any other generated value\nE       dotted=0,  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_config_defaults.py::test_fromfile_non_python_config_applies_defaults\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.57s"
+  },
+  {
+   "nodeid": "tests/property/test_pre_parse_hook.py::test_pre_parse_hook_is_public_and_swappable",
+   "pre_fix_commit": "da6764b9088ef02ec018cc58d2c8f38ad5239914",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.0,
+   "tail": "E   Failing test case: test_pre_parse_hook_is_public_and_swappable(\nE       # The test always failed when commented parts were varied together.\nE       base=[],  # or any other generated value\nE       injected1='0',  # or any other generated value\nE       injected2='0',  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_pre_parse_hook.py::test_pre_parse_hook_is_public_and_swappable\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.47s"
+  },
+  {
+   "nodeid": "tests/property/test_usage_prefix.py::test_usage_prefix_is_not_corrupted",
+   "pre_fix_commit": "23c28f53eb39d1a2387532048c69debe67f6555b",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.0,
+   "tail": "E       \nE   Failing test case: test_usage_prefix_is_not_corrupted(\nE       # The test always failed when commented parts were varied together.\nE       prog='a',  # or any other generated value\nE       opts=['a'],  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_usage_prefix.py::test_usage_prefix_is_not_corrupted\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.40s"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_help_formatting_is_pure_and_honors_markers",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 0.8,
+   "tail": "nal in originals)\nE   assert False\nE    +  where False = all(<generator object test_help_formatting_is_pure_and_honors_markers.<locals>.<genexpr> at 0x74a29d8aaa40>)\nE   Failing test case: test_help_formatting_is_pure_and_honors_markers(\nE       specs=[('opt0', 'store', 'm0 X', '', 0)],  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_help_formatting.py::test_help_formatting_is_pure_and_honors_markers\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.54s"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_color_option_controls_ansi_in_help",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.3,
+   "tail": "E       # The test always failed when commented parts were varied together.\nE       prog='a',  # or any other generated value\nE       opt='a',  # or any other generated value\nE       description='',  # or any other generated value\nE       color=False,\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_help_formatting.py::test_color_option_controls_ansi_in_help\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.76s"
+  },
+  {
+   "nodeid": "tests/property/test_help_formatting.py::test_add_help_option_names_are_normalized",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.2,
+   "tail": "E     \nE     At index 0 diff: '---a' != '-a'\nE     Use -v to get more diff\nE   Failing test case: test_add_help_option_names_are_normalized(\nE       spec=(['-a'], False, ','),  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_help_formatting.py::test_add_help_option_names_are_normalized\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.87s"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_boolean_flag_actions_have_argparse_defaults",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 0.4,
+   "tail": "ng test case: test_boolean_flag_actions_have_argparse_defaults(\nE       case=([('f0', 'store_true', 'absent', None)], [False]),\nE   )\nE   Explanation:\nE       These lines were always and only run by failing test cases:\nE           /home/pwwang/github/.opt-run/property/wt/argx/tests/property/test_parsing_properties.py:46\n=========================== short test summary info ============================\nFAILED tests/property/test_parsing_properties.py::test_boolean_flag_actions_have_argparse_defaults\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.15s"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_dotted_positional_rejected_with_clear_error",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.2,
+   "tail": "    action.dest = action.option_strings[0].lstrip(self.prefix_chars)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^\nE   IndexError: list index out of range\nE   Failing test case: test_dotted_positional_rejected_with_clear_error(\nE       segs=['a', 'a'],  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_parsing_properties.py::test_dotted_positional_rejected_with_clear_error\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.92s"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_reused_parser_matches_fresh_parser_for_clear_actions",
+   "pre_fix_commit": "35cb286c0f96fbdac72ae7cf96f739ec53ff8d91",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.4,
+   "tail": "E     Use -v to get more diff\nE   Failing test case: test_reused_parser_matches_fresh_parser_for_clear_actions(\nE       case=('clear_append',\nE        ['0'],\nE        [['0'], ['0']]),  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_parsing_properties.py::test_reused_parser_matches_fresh_parser_for_clear_actions\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.09s"
+  },
+  {
+   "nodeid": "tests/property/test_parsing_properties.py::test_namespace_action_rejects_malformed_payloads_cleanly",
+   "pre_fix_commit": "d050db0652d17e5064055d8c7202b40c8da4eb29",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 3.2,
+   "tail": "pytest: error: Invalid json dictionary for --payload: 304\n\u001b[1m\u001b[4mUsage\u001b[0m\u001b[0m: python -m pytest [--payload PAYLOAD]\npython -m pytest: error: Invalid json dictionary for --payload: false\n\u001b[1m\u001b[4mUsage\u001b[0m\u001b[0m: python -m pytest [--payload PAYLOAD]\npython -m pytest: error: Invalid json dictionary for --payload: 0\n=========================== short test summary info ============================\nFAILED tests/property/test_parsing_properties.py::test_namespace_action_rejects_malformed_payloads_cleanly\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 2.25s"
+  },
+  {
+   "nodeid": "tests/property/test_public_api.py::test_public_exports_are_explicit_and_complete",
+   "pre_fix_commit": "d050db0652d17e5064055d8c7202b40c8da4eb29",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 0.3,
+   "tail": "===================================\n________________ test_public_exports_are_explicit_and_complete _________________\n../../wt/argx/tests/property/test_public_api.py:8: in test_public_exports_are_explicit_and_complete\n    assert hasattr(argx, \"__all__\")\nE   AssertionError: assert False\nE    +  where False = hasattr(argx, '__all__')\n=========================== short test summary info ============================\nFAILED tests/property/test_public_api.py::test_public_exports_are_explicit_and_complete\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.09s"
+  }
+ ],
+ "errors": []
+}
