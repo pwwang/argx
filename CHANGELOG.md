@@ -5,12 +5,13 @@ All notable changes to `argx` are recorded here. The format follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The released version number lives in
 `argx/__init__.py`; `pyproject.toml` reads it through `dynamic = ["version"]`.
 
-## Unreleased
+## 0.4.8
 
-### Changed
-
-- Deferred importing `argx.parser`, `simpleconf` and `pathlib` until first use, so `import argx` no
-  longer pays for the argparse/simpleconf import chain.
+- fix: keep flat dotted aliases and give them the parsed value
+- test: pin flat dotted alias identity and correct the dict-branch comment
+- test: document implicit invariants and add counterexample/xfail tests (#4)
+- test: add property tests for historical bug fixes (#6)
+- perf: make argx import lazy; defer parser/simpleconf/pathlib (import ~280x faster) (#5)
 
 ## 0.4.7
 
